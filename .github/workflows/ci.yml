@@ -3,9 +3,11 @@ on:
   push:
     branches:
       - main
+      - lgs/android-apk-artifact
   pull_request:
     branches:
       - main
+  workflow_dispatch:
   merge_group:
     types:
       - checks_requested
@@ -111,6 +113,14 @@ jobs:
           JAVA_OPTS: "-XX:MaxHeapSize=6g"
         run: |
           yarn turbo run build:android --cache-dir="${{ env.TURBO_CACHE_DIR }}"
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: example/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 7
 
   build-ios:
     runs-on: macos-latest
